@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LingualMark – AI Annotation Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070d1a;--surface:#0e1627;--card:#141f35;--card2:#1a2744;
+  --border:#1e3054;--border2:#243968;
+  --teal:#00c896;--teal-dim:#00896a;--teal-glow:rgba(0,200,150,.12);
+  --amber:#f59e0b;--amber-dim:#b37208;
+  --violet:#7c3aed;--violet-dim:#5b27b3;
+  --coral:#f87171;--coral-dim:#c45252;
+  --blue:#3b82f6;--blue-dim:#2563be;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --radius:8px;--radius-lg:14px;--radius-xl:20px;
+  --font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+  --gurmukhi:'Noto Sans Gurmukhi',sans-serif;
+  --devanagari:'Noto Sans Devanagari',sans-serif;
+  --sidebar:220px;
+  --transition:all .2s ease;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* ──── SCROLLBAR ──── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ──── LOGIN ──── */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:999;
+  background-image:radial-gradient(ellipse 60% 50% at 50% -10%,rgba(0,200,150,.08),transparent);
+}
+.login-logo{font-size:28px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.login-logo span{color:var(--teal)}
+.login-sub{color:var(--text2);margin-bottom:48px;font-size:13px}
+.role-cards{display:flex;gap:16px;margin-bottom:40px}
+.role-card{
+  width:160px;padding:24px 16px;border:1.5px solid var(--border);
+  border-radius:var(--radius-lg);cursor:pointer;text-align:center;
+  background:var(--card);transition:var(--transition);
+}
+.role-card:hover{border-color:var(--teal);background:var(--teal-glow)}
+.role-card.selected{border-color:var(--teal);background:var(--teal-glow);box-shadow:0 0 0 3px rgba(0,200,150,.15)}
+.role-icon{font-size:32px;margin-bottom:12px}
+.role-name{font-weight:600;font-size:14px}
+.role-desc{font-size:11px;color:var(--text2);margin-top:4px}
+.login-btn{
+  padding:12px 48px;background:var(--teal);color:#000;font-weight:600;
+  font-size:14px;border:none;border-radius:var(--radius);cursor:pointer;
+  font-family:var(--font);transition:var(--transition);
+}
+.login-btn:hover{background:#00b086}
+.login-btn:disabled{opacity:.4;cursor:not-allowed}
+.login-name{
+  background:var(--card);border:1.5px solid var(--border);color:var(--text);
+  padding:10px 16px;border-radius:var(--radius);font-family:var(--font);
+  font-size:14px;width:280px;margin-bottom:24px;outline:none;
+  transition:var(--transition);
+}
+.login-name:focus{border-color:var(--teal)}
+
+/* ──── SIDEBAR ──── */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  height:100vh;overflow:hidden;
+}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo-text{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.sidebar-logo-text span{color:var(--teal)}
+.sidebar-badge{
+  font-size:9px;font-weight:600;background:var(--teal);color:#000;
+  padding:2px 6px;border-radius:4px;margin-left:8px;letter-spacing:.5px;
+}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-section{margin-bottom:20px}
+.nav-section-label{
+  font-size:9px;font-weight:600;color:var(--text3);letter-spacing:1.5px;
+  text-transform:uppercase;padding:0 8px;margin-bottom:6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:var(--radius);cursor:pointer;transition:var(--transition);
+  color:var(--text2);font-size:13px;font-weight:500;position:relative;
+}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--teal-glow);color:var(--teal);border:1px solid rgba(0,200,150,.2)}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:15px}
+.nav-badge{
+  margin-left:auto;background:var(--teal);color:#000;font-size:10px;
+  font-weight:700;padding:1px 6px;border-radius:99px;
+}
+.nav-badge.warn{background:var(--warn)}
+.sidebar-user{
+  padding:14px 16px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;background:var(--teal-glow);
+  border:1.5px solid var(--teal);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;color:var(--teal);flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:600}
+.user-role{font-size:11px;color:var(--text2);text-transform:capitalize}
+
+/* ──── MAIN CONTENT ──── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{
+  height:52px;min-height:52px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 24px;
+  background:var(--surface);
+}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-path{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.topbar-path .sep{color:var(--text3)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.content-area{flex:1;overflow-y:auto;padding:24px}
+
+/* ──── BUTTONS ──── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+  border-radius:var(--radius);font-family:var(--font);font-size:13px;
+  font-weight:500;cursor:pointer;border:none;transition:var(--transition);
+}
+.btn-primary{background:var(--teal);color:#000}
+.btn-primary:hover{background:#00b086}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--border);color:var(--text)}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-icon{padding:7px;border-radius:var(--radius);background:var(--card2);color:var(--text2);border:1px solid var(--border);cursor:pointer;transition:var(--transition);font-size:14px}
+.btn-icon:hover{color:var(--text);border-color:var(--border2)}
+
+/* ──── CARDS ──── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.card-sm{padding:14px 16px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.metric-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px 20px;
+}
+.metric-label{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.metric-value{font-size:28px;font-weight:700;line-height:1}
+.metric-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.metric-teal{color:var(--teal)}
+.metric-amber{color:var(--amber)}
+.metric-blue{color:var(--blue)}
+.metric-violet{color:var(--violet)}
+
+/* ──── TAGS / BADGES ──── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-teal{background:rgba(0,200,150,.12);color:var(--teal);border:1px solid rgba(0,200,150,.2)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.badge-violet{background:rgba(124,58,237,.12);color:var(--violet);border:1px solid rgba(124,58,237,.2)}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.badge-gray{background:rgba(148,163,184,.1);color:var(--text2);border:1px solid var(--border)}
+.badge-danger{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+.lang-badge{
+  font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.3px;
+}
+.lang-pa{background:rgba(124,58,237,.18);color:#a78bfa}
+.lang-hi{background:rgba(245,158,11,.15);color:var(--amber)}
+.lang-en{background:rgba(59,130,246,.15);color:#60a5fa}
+
+/* ──── TABLE ──── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  text-align:left;font-size:11px;font-weight:600;color:var(--text2);
+  text-transform:uppercase;letter-spacing:.6px;padding:10px 14px;
+  border-bottom:1px solid var(--border);background:var(--card2);
+}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.data-table tr:last-child td{border-bottom:none}
+
+/* ──── PROGRESS BAR ──── */
+.progress-wrap{height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:99px;background:var(--teal);transition:width .4s ease}
+.progress-amber .progress-fill{background:var(--amber)}
+.progress-violet .progress-fill{background:var(--violet)}
+
+/* ──── PROJECTS ──── */
+.project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.project-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;cursor:pointer;
+  transition:var(--transition);position:relative;overflow:hidden;
+}
+.project-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--teal);opacity:0;transition:var(--transition);
+}
+.project-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.project-card:hover::before{opacity:1}
+.project-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.project-desc{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5}
+.project-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.project-stats{display:flex;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.pstat{text-align:center}
+.pstat-val{font-size:18px;font-weight:700}
+.pstat-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+
+/* ──── ANNOTATION WORKSPACE ──── */
+.anno-layout{display:grid;grid-template-columns:1fr 320px;gap:16px;height:100%}
+.anno-text-card{display:flex;flex-direction:column;gap:16px}
+.task-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.task-nav{display:flex;align-items:center;gap:8px}
+.task-counter{font-size:12px;color:var(--text2)}
+.anno-type-bar{display:flex;gap:6px}
+.anno-type-btn{
+  padding:6px 14px;border-radius:var(--radius);font-size:12px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:var(--card2);
+  color:var(--text2);transition:var(--transition);
+}
+.anno-type-btn.active{background:var(--teal-glow);color:var(--teal);border-color:rgba(0,200,150,.3)}
+
+/* Text display */
+.text-display{
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px;min-height:120px;line-height:2;font-size:15px;
+  font-family:var(--font);
+}
+.text-display.gurmukhi{font-family:var(--gurmukhi);font-size:18px;direction:ltr}
+.text-display.devanagari{font-family:var(--devanagari);font-size:17px}
+.word-token{
+  display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;
+  transition:var(--transition);margin:2px;
+}
+.word-token:hover{background:rgba(0,200,150,.15)}
+.word-token.PER{background:rgba(124,58,237,.25);color:#c4b5fd;border-bottom:2px solid #7c3aed}
+.word-token.ORG{background:rgba(59,130,246,.25);color:#93c5fd;border-bottom:2px solid #3b82f6}
+.word-token.LOC{background:rgba(34,197,94,.2);color:#86efac;border-bottom:2px solid #22c55e}
+.word-token.DATE{background:rgba(245,158,11,.2);color:#fcd34d;border-bottom:2px solid #f59e0b}
+.word-token.MISC{background:rgba(248,113,113,.2);color:#fca5a5;border-bottom:2px solid #f87171}
+
+/* Sentiment */
+.sentiment-bar{display:flex;gap:8px;flex-wrap:wrap}
+.sent-btn{
+  flex:1;min-width:80px;padding:12px 8px;border-radius:var(--radius-lg);
+  cursor:pointer;border:1.5px solid var(--border);background:var(--card2);
+  text-align:center;transition:var(--transition);
+}
+.sent-btn:hover,.sent-btn.selected{border-color:currentColor}
+.sent-btn.selected{background:rgba(currentColor,.1)}
+.sent-btn .sent-icon{font-size:22px;margin-bottom:4px}
+.sent-btn .sent-label{font-size:11px;font-weight:600}
+.sent-pos{color:var(--success)}
+.sent-pos.selected{background:rgba(34,197,94,.1)}
+.sent-neg{color:var(--danger)}
+.sent-neg.selected{background:rgba(239,68,68,.1)}
+.sent-neu{color:var(--blue)}
+.sent-neu.selected{background:rgba(59,130,246,.1)}
+.sent-mix{color:var(--amber)}
+.sent-mix.selected{background:rgba(245,158,11,.1)}
+
+/* Classification */
+.class-grid{display:flex;flex-wrap:wrap;gap:6px}
+.class-tag{
+  padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:var(--card2);
+  color:var(--text2);transition:var(--transition);
+}
+.class-tag:hover{border-color:var(--teal);color:var(--teal)}
+.class-tag.selected{background:var(--teal-glow);color:var(--teal);border-color:rgba(0,200,150,.4)}
+
+/* NER Panel */
+.ner-entity-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.entity-btn{
+  padding:5px 12px;border-radius:var(--radius);font-size:11px;font-weight:700;
+  cursor:pointer;border:1.5px solid;transition:var(--transition);letter-spacing:.3px;
+}
+.entity-btn.PER{border-color:#7c3aed;color:#c4b5fd;background:rgba(124,58,237,.1)}
+.entity-btn.PER.active{background:rgba(124,58,237,.3)}
+.entity-btn.ORG{border-color:var(--blue);color:#93c5fd;background:rgba(59,130,246,.1)}
+.entity-btn.ORG.active{background:rgba(59,130,246,.3)}
+.entity-btn.LOC{border-color:var(--success);color:#86efac;background:rgba(34,197,94,.1)}
+.entity-btn.LOC.active{background:rgba(34,197,94,.3)}
+.entity-btn.DATE{border-color:var(--amber);color:#fcd34d;background:rgba(245,158,11,.1)}
+.entity-btn.DATE.active{background:rgba(245,158,11,.3)}
+.entity-btn.MISC{border-color:var(--coral);color:#fca5a5;background:rgba(248,113,113,.1)}
+.entity-btn.MISC.active{background:rgba(248,113,113,.3)}
+.entity-btn.clear{border-color:var(--border2);color:var(--text2);background:transparent}
+.entity-btn.clear:hover{border-color:var(--danger);color:var(--danger)}
+
+.entity-list{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
+.entity-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:6px 10px;font-size:12px;
+}
+.entity-item-del{cursor:pointer;color:var(--text3);font-size:16px;line-height:1;transition:var(--transition)}
+.entity-item-del:hover{color:var(--danger)}
+
+/* Right panel */
+.anno-panel{display:flex;flex-direction:column;gap:14px}
+.panel-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.panel-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.text-meta{display:flex;flex-direction:column;gap:8px}
+.meta-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.meta-key{color:var(--text2)}
+.meta-val{font-weight:600}
+
+/* Quality */
+.quality-bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:6px}
+.quality-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--success),var(--teal))}
+
+/* Notes */
+.anno-notes{
+  width:100%;background:var(--card2);border:1.5px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:13px;padding:10px;
+  border-radius:var(--radius);resize:none;outline:none;transition:var(--transition);
+}
+.anno-notes:focus{border-color:var(--teal)}
+
+/* Submit bar */
+.submit-bar{
+  display:flex;gap:8px;padding:14px 0 0;border-top:1px solid var(--border);
+  margin-top:auto;
+}
+
+/* ──── REVIEW ──── */
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.review-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.review-anno{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin-top:10px;font-size:13px;
+}
+.review-actions{display:flex;gap:8px;margin-top:12px}
+.btn-approve{background:rgba(34,197,94,.12);color:var(--success);border:1.5px solid rgba(34,197,94,.3)}
+.btn-approve:hover{background:rgba(34,197,94,.2)}
+.btn-reject{background:rgba(239,68,68,.12);color:var(--danger);border:1.5px solid rgba(239,68,68,.3)}
+.btn-reject:hover{background:rgba(239,68,68,.2)}
+
+/* ──── TEAM ──── */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;display:flex;gap:12px}
+.team-avatar{
+  width:42px;height:42px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;
+}
+
+/* ──── EXPORT ──── */
+.export-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
+.export-card{
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px;text-align:center;cursor:pointer;transition:var(--transition);
+}
+.export-card:hover{border-color:var(--teal);background:var(--teal-glow)}
+.export-icon{font-size:32px;margin-bottom:10px}
+.export-format{font-size:14px;font-weight:600;margin-bottom:4px}
+.export-desc{font-size:11px;color:var(--text2)}
+
+/* ──── ACTIVITY FEED ──── */
+.activity-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.act-text{font-size:12px;color:var(--text2);line-height:1.5}
+.act-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ──── TOAST ──── */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  display:flex;flex-direction:column;gap:8px;
+}
+.toast-item{
+  background:var(--card2);border:1px solid var(--border);padding:12px 16px;
+  border-radius:var(--radius-lg);font-size:13px;font-weight:500;
+  display:flex;align-items:center;gap:8px;
+  animation:slideIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-success{border-left:3px solid var(--success)}
+.toast-warn{border-left:3px solid var(--warn)}
+.toast-info{border-left:3px solid var(--blue)}
+
+/* ──── MODAL ──── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:888;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-box{
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-xl);
+  padding:28px;width:480px;max-width:90vw;
+}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--card2);border:1.5px solid var(--border);
+  color:var(--text);padding:10px 12px;border-radius:var(--radius);
+  font-family:var(--font);font-size:13px;outline:none;transition:var(--transition);
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--teal)}
+.form-select option{background:var(--card2)}
+.form-textarea{resize:vertical;min-height:80px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+/* ──── EMPTY STATE ──── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.5}
+.empty-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.empty-desc{font-size:13px;color:var(--text3)}
+
+/* ──── UTILS ──── */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.w-full{width:100%}
+.text-sm{font-size:12px}.text-muted{color:var(--text2)}.text-mono{font-family:var(--mono)}
+.font-600{font-weight:600}.font-700{font-weight:700}
+.hidden{display:none!important}
+
+/* section heading */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-logo">Lingual<span>Mark</span></div>
+  <div class="login-sub">AI Annotation Workspace · Punjabi · Hindi · English</div>
+  <input class="login-name" type="text" id="login-name-input" placeholder="Enter your name..." />
+  <div class="role-cards">
+    <div class="role-card" data-role="admin" onclick="selectRole(this)">
+      <div class="role-icon">🛡️</div>
+      <div class="role-name">Admin</div>
+      <div class="role-desc">Manage projects & team</div>
+    </div>
+    <div class="role-card" data-role="annotator" onclick="selectRole(this)">
+      <div class="role-icon">✏️</div>
+      <div class="role-name">Annotator</div>
+      <div class="role-desc">Label & tag data</div>
+    </div>
+    <div class="role-card" data-role="reviewer" onclick="selectRole(this)">
+      <div class="role-icon">🔍</div>
+      <div class="role-name">Reviewer</div>
+      <div class="role-desc">QA & approve annotations</div>
+    </div>
+  </div>
+  <button class="login-btn" id="login-btn" onclick="doLogin()" disabled>Enter Workspace</button>
+</div>
+
+<!-- MAIN APP (hidden until login) -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">Lingual<span>Mark</span><span class="sidebar-badge">BETA</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Workspace</div>
+        <div class="nav-item active" data-view="dashboard" onclick="navigate(this)">
+          <span class="nav-icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" data-view="projects" onclick="navigate(this)">
+          <span class="nav-icon">📁</span> Projects
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Annotation</div>
+        <div class="nav-item" data-view="annotate" onclick="navigate(this)">
+          <span class="nav-icon">✏️</span> Annotate
+          <span class="nav-badge" id="pending-badge">0</span>
+        </div>
+        <div class="nav-item" data-view="review" onclick="navigate(this)" id="review-nav">
+          <span class="nav-icon">🔍</span> Review
+          <span class="nav-badge warn" id="review-badge">0</span>
+        </div>
+      </div>
+      <div class="nav-section admin-only">
+        <div class="nav-section-label">Management</div>
+        <div class="nav-item" data-view="team" onclick="navigate(this)">
+          <span class="nav-icon">👥</span> Team
+        </div>
+        <div class="nav-item" data-view="export" onclick="navigate(this)">
+          <span class="nav-icon">📤</span> Export
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">Y</div>
+      <div>
+        <div class="user-name" id="user-name-display">Yuvraj</div>
+        <div class="user-role" id="user-role-display">annotator</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div class="topbar">
+      <div class="topbar-path">
+        <span>LingualMark</span>
+        <span class="sep">›</span>
+        <span id="topbar-view">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-icon" onclick="showToast('Notifications cleared','info')">🔔</button>
+        <button class="btn btn-secondary btn-sm" onclick="doLogout()">↩ Logout</button>
+      </div>
+    </div>
+    <div class="content-area" id="content-area"></div>
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATABASE LAYER  (replaces MongoDB → in-memory store)
+//  In production: use SQLite (better-sqlite3) or lowdb
+//  Schema: users, projects, tasks, annotations, reviews
+// ════════════════════════════════════════════════════════
+const DB = {
+  users: [
+    {id:'u1',name:'Priya Sharma',role:'admin',email:'priya@lingualmark.ai',tasksCompleted:0,accuracy:98},
+    {id:'u2',name:'Amanjot Singh',role:'annotator',email:'amanjot@lingualmark.ai',tasksCompleted:84,accuracy:94},
+    {id:'u3',name:'Rahul Dev',role:'annotator',email:'rahul@lingualmark.ai',tasksCompleted:67,accuracy:91},
+    {id:'u4',name:'Navneet Kaur',role:'reviewer',email:'navneet@lingualmark.ai',tasksCompleted:42,accuracy:97},
+    {id:'u5',name:'Sana Khan',role:'annotator',email:'sana@lingualmark.ai',tasksCompleted:58,accuracy:89},
+  ],
+  projects: [
+    {id:'p1',name:'Punjabi Social Media NER',desc:'Named entity recognition on Punjabi Twitter & Facebook posts',langs:['pa'],type:'ner',status:'active',taskCount:200,completedCount:87,createdAt:'2025-01-15'},
+    {id:'p2',name:'Hindi Sentiment Analysis',desc:'Sentiment labeling of Hindi product reviews from e-commerce sites',langs:['hi','en'],type:'sentiment',status:'active',taskCount:350,completedCount:210,createdAt:'2025-01-20'},
+    {id:'p3',name:'Code-Mixed Classification',desc:'Topic classification of Punjabi-English and Hindi-English code-mixed text',langs:['pa','hi','en'],type:'classification',status:'active',taskCount:180,completedCount:45,createdAt:'2025-02-01'},
+    {id:'p4',name:'Gurmukhi OCR Validation',desc:'Validate OCR output for digitized Punjabi manuscripts',langs:['pa'],type:'classification',status:'paused',taskCount:120,completedCount:60,createdAt:'2025-01-08'},
+    {id:'p5',name:'Hindi NER – News',desc:'NER annotation on Hindi news articles (person, org, location, date)',langs:['hi'],type:'ner',status:'completed',taskCount:400,completedCount:400,createdAt:'2024-12-01'},
+  ],
+  tasks: [
+    // Punjabi NER tasks
+    {id:'t1',projectId:'p1',project:'Punjabi Social Media NER',text:'ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਅੱਜ ਮਨਪ੍ਰੀਤ ਸਿੰਘ ਨੇ ਪੰਜਾਬ ਸਰਕਾਰ ਵਿਰੁੱਧ ਭੁੱਖ ਹੜਤਾਲ ਸ਼ੁਰੂ ਕੀਤੀ।',lang:'pa',type:'ner',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t2',projectId:'p1',project:'Punjabi Social Media NER',text:'ਗੁਰਦੁਆਰਾ ਦਰਬਾਰ ਸਾਹਿਬ ਵਿਖੇ ਸੋਮਵਾਰ ਨੂੰ ਹਜ਼ਾਰਾਂ ਸੰਗਤ ਨੇ ਮੱਥਾ ਟੇਕਿਆ।',lang:'pa',type:'ner',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t3',projectId:'p1',project:'Punjabi Social Media NER',text:'ਭਗਵੰਤ ਮਾਨ ਨੇ ਕਿਹਾ ਕਿ ਲੁਧਿਆਣਾ ਵਿੱਚ ਨਵੇਂ ਉਦਯੋਗ ਲਾਏ ਜਾਣਗੇ।',lang:'pa',type:'ner',status:'completed',assignedTo:'u2',annotations:[{type:'ner',entities:[{word:'ਭਗਵੰਤ ਮਾਨ',label:'PER'},{word:'ਲੁਧਿਆਣਾ',label:'LOC'}]}],submittedAt:'2025-02-10'},
+    // Hindi Sentiment
+    {id:'t4',projectId:'p2',project:'Hindi Sentiment Analysis',text:'यह प्रोडक्ट बेकार है, पैसे की बर्बादी है। बिल्कुल खरीदने लायक नहीं।',lang:'hi',type:'sentiment',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t5',projectId:'p2',project:'Hindi Sentiment Analysis',text:'Amazon का यह ईयरफोन बहुत अच्छा है! साउंड क्वालिटी जबरदस्त है और कीमत भी सही है।',lang:'hi',type:'sentiment',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t6',projectId:'p2',project:'Hindi Sentiment Analysis',text:'खाना ठीक-ठाक था, न बहुत अच्छा न बुरा। सर्विस में थोड़ी देरी हो गई।',lang:'hi',type:'sentiment',status:'completed',assignedTo:'u3',annotations:[{type:'sentiment',label:'neutral',confidence:0.72}],submittedAt:'2025-02-09'},
+    // English/Code-mixed Classification
+    {id:'t7',projectId:'p3',project:'Code-Mixed Classification',text:"Yaar, aaj ka weather bilkul sunny hai! Let's go to Golden Temple, bahut maza aayega.",lang:'en',type:'classification',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t8',projectId:'p3',project:'Code-Mixed Classification',text:"Modi ji ne aaj bola ki economy is improving. Kya tumhe lagta hai yeh sach hai?",lang:'en',type:'classification',status:'pending',assignedTo:null,annotations:[]},
+    {id:'t9',projectId:'p3',project:'Code-Mixed Classification',text:'Punjab de khet saare sone da rang ho gaye, harvest season aa gaya!',lang:'pa',type:'classification',status:'completed',assignedTo:'u2',annotations:[{type:'classification',label:'Agriculture',confidence:0.88}],submittedAt:'2025-02-08'},
+    // Review queue
+    {id:'t10',projectId:'p1',project:'Punjabi Social Media NER',text:'ਪਟਿਆਲਾ ਵਿੱਚ ਕੈਪਟਨ ਅਮਰਿੰਦਰ ਸਿੰਘ ਨੇ ਨਵੀਂ ਪਾਰਟੀ ਬਣਾਉਣ ਦਾ ਐਲਾਨ ਕੀਤਾ।',lang:'pa',type:'ner',status:'in_review',assignedTo:'u4',annotations:[{type:'ner',entities:[{word:'ਪਟਿਆਲਾ',label:'LOC'},{word:'ਕੈਪਟਨ ਅਮਰਿੰਦਰ ਸਿੰਘ',label:'PER'}]}],submittedAt:'2025-02-11'},
+    {id:'t11',projectId:'p2',project:'Hindi Sentiment Analysis',text:'इस रेस्टोरेंट का खाना लाजवाब था! Chef ने बहुत मेहनत की है।',lang:'hi',type:'sentiment',status:'in_review',assignedTo:'u4',annotations:[{type:'sentiment',label:'positive',confidence:0.91}],submittedAt:'2025-02-11'},
+  ],
+  activityLog: [
+    {user:'Amanjot Singh',action:'completed NER annotation',target:'Punjabi Social Media NER',time:'2 min ago',color:'var(--teal)'},
+    {user:'Rahul Dev',action:'submitted sentiment label',target:'Hindi Sentiment Analysis',time:'15 min ago',color:'var(--blue)'},
+    {user:'Navneet Kaur',action:'approved annotation',target:'Punjabi NER #t10',time:'1 hr ago',color:'var(--success)'},
+    {user:'Sana Khan',action:'joined project',target:'Code-Mixed Classification',time:'3 hr ago',color:'var(--violet)'},
+    {user:'Priya Sharma',action:'created project',target:'Code-Mixed Classification',time:'Yesterday',color:'var(--amber)'},
+  ]
+};
+
+// ════════════════════════════════════════════════════════
+//  APP STATE
+// ════════════════════════════════════════════════════════
+const State = {
+  currentUser: null,
+  currentView: 'dashboard',
+  currentTaskIndex: 0,
+  annoMode: 'ner',
+  selectedSentiment: null,
+  selectedClasses: [],
+  selectedEntity: null,
+  nerAnnotations: {},
+  projectFilter: 'all',
+};
+
+const CLASSIFICATIONS = ['News','Politics','Sports','Entertainment','Agriculture','Technology','Health','Travel','Food','Religion','Finance','Education'];
+const ENTITY_TYPES = ['PER','ORG','LOC','DATE','MISC'];
+const ENTITY_LABELS = {PER:'Person',ORG:'Organization',LOC:'Location',DATE:'Date',MISC:'Miscellaneous'};
+
+// ════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════
+function selectRole(el){
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  checkLoginReady();
+}
+function checkLoginReady(){
+  const role=document.querySelector('.role-card.selected');
+  const name=document.getElementById('login-name-input').value.trim();
+  document.getElementById('login-btn').disabled=!(role&&name.length>1);
+}
+document.getElementById('login-name-input').addEventListener('input',checkLoginReady);
+
+function doLogin(){
+  const role=document.querySelector('.role-card.selected')?.dataset.role;
+  const name=document.getElementById('login-name-input').value.trim();
+  if(!role||!name)return;
+  State.currentUser={id:'usr_'+Date.now(),name,role};
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  // Update sidebar
+  document.getElementById('user-avatar').textContent=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-name-display').textContent=name;
+  document.getElementById('user-role-display').textContent=role;
+  // Hide admin-only items for non-admins
+  if(role!=='admin') document.querySelectorAll('.admin-only').forEach(el=>el.style.display='none');
+  // Hide review for annotators
+  if(role==='annotator') document.getElementById('review-nav').style.opacity='.4';
+  updateBadges();
+  renderView('dashboard');
+}
+
+function doLogout(){
+  State.currentUser=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.querySelectorAll('.admin-only').forEach(el=>el.style.display='');
+  document.getElementById('review-nav').style.opacity='1';
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('login-name-input').value='';
+  document.getElementById('login-btn').disabled=true;
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+const VIEW_LABELS={dashboard:'Dashboard',projects:'Projects',annotate:'Annotate',review:'Review Queue',team:'Team',export:'Export'};
+function navigate(el){
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const view=el.dataset.view;
+  document.getElementById('topbar-view').textContent=VIEW_LABELS[view]||view;
+  renderView(view);
+}
+function renderView(view){
+  State.currentView=view;
+  const area=document.getElementById('content-area');
+  area.innerHTML='';
+  const renders={dashboard:renderDashboard,projects:renderProjects,annotate:renderAnnotate,review:renderReview,team:renderTeam,export:renderExport};
+  (renders[view]||renderDashboard)(area);
+}
+
+// ════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderDashboard(area){
+  const pending=DB.tasks.filter(t=>t.status==='pending').length;
+  const completed=DB.tasks.filter(t=>t.status==='completed').length;
+  const inReview=DB.tasks.filter(t=>t.status==='in_review').length;
+  const total=DB.tasks.length;
+  area.innerHTML=`
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-label">Total Tasks</div><div class="metric-value metric-teal">${total}</div><div class="metric-sub">Across ${DB.projects.length} projects</div></div>
+    <div class="metric-card"><div class="metric-label">Completed</div><div class="metric-value metric-teal">${completed}</div><div class="metric-sub">${Math.round(completed/total*100)}% completion rate</div></div>
+    <div class="metric-card"><div class="metric-label">Pending</div><div class="metric-value metric-amber">${pending}</div><div class="metric-sub">Needs annotation</div></div>
+    <div class="metric-card"><div class="metric-label">In Review</div><div class="metric-value metric-violet">${inReview}</div><div class="metric-sub">Awaiting QA approval</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="section-header mb-12"><div class="section-title">Active Projects</div><button class="btn btn-secondary btn-sm" onclick="navTo('projects')">View All</button></div>
+      ${DB.projects.filter(p=>p.status==='active').map(p=>`
+      <div style="margin-bottom:16px">
+        <div class="flex justify-between mb-8">
+          <div style="font-size:13px;font-weight:600">${p.name}</div>
+          <div style="font-size:11px;color:var(--text2)">${p.completedCount}/${p.taskCount}</div>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(p.completedCount/p.taskCount*100)}%"></div></div>
+        <div style="display:flex;gap:6px;margin-top:6px">${p.langs.map(l=>`<span class="lang-badge lang-${l}">${l.toUpperCase()}</span>`).join('')}</div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-header mb-12"><div class="section-title">Recent Activity</div></div>
+      ${DB.activityLog.map(a=>`
+      <div class="activity-item">
+        <div class="act-dot" style="background:${a.color}"></div>
+        <div><div class="act-text"><strong>${a.user}</strong> ${a.action} · <em>${a.target}</em></div><div class="act-time">${a.time}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card mt-16">
+    <div class="section-header mb-12"><div class="section-title">Team Performance</div></div>
+    <table class="data-table">
+      <thead><tr><th>Annotator</th><th>Role</th><th>Tasks Completed</th><th>Accuracy</th><th>Status</th></tr></thead>
+      <tbody>${DB.users.map(u=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:var(--teal-glow);border:1px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--teal)">${u.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>${u.name}</div></td>
+        <td><span class="badge ${u.role==='admin'?'badge-amber':u.role==='reviewer'?'badge-violet':'badge-teal'}">${u.role}</span></td>
+        <td class="text-mono">${u.tasksCompleted}</td>
+        <td><div class="flex items-center gap-8"><span style="font-size:13px;font-weight:600;color:${u.accuracy>95?'var(--success)':u.accuracy>88?'var(--amber)':'var(--danger)'}">${u.accuracy}%</span><div style="flex:1;max-width:80px"><div class="quality-bar"><div class="quality-fill" style="width:${u.accuracy}%"></div></div></div></div></td>
+        <td><span class="badge badge-teal">Active</span></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+//  PROJECTS
+// ════════════════════════════════════════════════════════
+function renderProjects(area){
+  area.innerHTML=`
+  <div class="section-header">
+    <div class="section-title">Projects <span class="badge badge-gray" style="margin-left:8px">${DB.projects.length}</span></div>
+    ${State.currentUser?.role==='admin'?`<button class="btn btn-primary" onclick="showAddProjectModal()">＋ New Project</button>`:''}
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    ${['all','active','paused','completed'].map(f=>`<button class="anno-type-btn ${State.projectFilter===f?'active':''}" onclick="filterProjects('${f}',this)">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`).join('')}
+  </div>
+  <div class="project-grid">${DB.projects.filter(p=>State.projectFilter==='all'||p.status===State.projectFilter).map(p=>`
+  <div class="project-card" onclick="openProject('${p.id}')">
+    <div class="flex items-center justify-between mb-8">
+      <span class="badge ${p.status==='active'?'badge-teal':p.status==='paused'?'badge-amber':'badge-gray'}">${p.status}</span>
+      <span class="badge badge-blue">${p.type.toUpperCase()}</span>
+    </div>
+    <div class="project-title">${p.name}</div>
+    <div class="project-desc">${p.desc}</div>
+    <div class="project-meta">${p.langs.map(l=>`<span class="lang-badge lang-${l}">${l==='pa'?'ਪੰਜਾਬੀ':l==='hi'?'हिंदी':'English'}</span>`).join('')}</div>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(p.completedCount/p.taskCount*100)}%"></div></div>
+    <div class="project-stats">
+      <div class="pstat"><div class="pstat-val metric-teal">${p.completedCount}</div><div class="pstat-label">Done</div></div>
+      <div class="pstat"><div class="pstat-val metric-amber">${p.taskCount-p.completedCount}</div><div class="pstat-label">Pending</div></div>
+      <div class="pstat"><div class="pstat-val">${p.taskCount}</div><div class="pstat-label">Total</div></div>
+      <div class="pstat"><div class="pstat-val">${Math.round(p.completedCount/p.taskCount*100)}%</div><div class="pstat-label">Progress</div></div>
+    </div>
+  </div>`).join('')}</div>`;
+}
+function filterProjects(f,el){
+  State.projectFilter=f;
+  document.querySelectorAll('.anno-type-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const grid=document.querySelector('.project-grid');
+  if(grid) grid.outerHTML=`<div class="project-grid">${DB.projects.filter(p=>f==='all'||p.status===f).map(p=>`<div class="project-card" onclick="openProject('${p.id}')"><div class="flex items-center justify-between mb-8"><span class="badge ${p.status==='active'?'badge-teal':p.status==='paused'?'badge-amber':'badge-gray'}">${p.status}</span><span class="badge badge-blue">${p.type.toUpperCase()}</span></div><div class="project-title">${p.name}</div><div class="project-desc">${p.desc}</div><div class="project-meta">${p.langs.map(l=>`<span class="lang-badge lang-${l}">${l==='pa'?'ਪੰਜਾਬੀ':l==='hi'?'हिंदी':'English'}</span>`).join('')}</div><div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(p.completedCount/p.taskCount*100)}%"></div></div><div class="project-stats"><div class="pstat"><div class="pstat-val metric-teal">${p.completedCount}</div><div class="pstat-label">Done</div></div><div class="pstat"><div class="pstat-val metric-amber">${p.taskCount-p.completedCount}</div><div class="pstat-label">Pending</div></div><div class="pstat"><div class="pstat-val">${p.taskCount}</div><div class="pstat-label">Total</div></div><div class="pstat"><div class="pstat-val">${Math.round(p.completedCount/p.taskCount*100)}%</div><div class="pstat-label">Progress</div></div></div></div>`).join('')}</div>`;
+}
+function openProject(pid){showToast(`Opening project details…`,'info');}
+
+// ════════════════════════════════════════════════════════
+//  ANNOTATION WORKSPACE
+// ════════════════════════════════════════════════════════
+const pendingTasks=()=>DB.tasks.filter(t=>t.status==='pending');
+function renderAnnotate(area){
+  State.selectedSentiment=null;
+  State.selectedClasses=[];
+  State.nerAnnotations={};
+  State.selectedEntity=null;
+  const tasks=pendingTasks();
+  if(tasks.length===0){area.innerHTML=`<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">All tasks completed!</div><div class="empty-desc">Great work. Check back soon for more tasks.</div></div>`;return;}
+  if(State.currentTaskIndex>=tasks.length)State.currentTaskIndex=0;
+  const task=tasks[State.currentTaskIndex];
+  area.innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <!-- Task Header -->
+      <div class="card card-sm">
+        <div class="task-header">
+          <div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">${task.project}</div>
+            <div class="flex items-center gap-8">
+              <span class="lang-badge lang-${task.lang}">${task.lang==='pa'?'ਪੰਜਾਬੀ / Punjabi':task.lang==='hi'?'हिंदी / Hindi':'English'}</span>
+              <span class="badge badge-blue">${task.type.toUpperCase()}</span>
+              <span style="font-size:11px;color:var(--text2)">Task ${State.currentTaskIndex+1} of ${tasks.length}</span>
+            </div>
+          </div>
+          <div class="task-nav">
+            <button class="btn-icon" onclick="prevTask()" title="Previous">◀</button>
+            <button class="btn-icon" onclick="skipTask()" title="Skip">⏭</button>
+            <button class="btn-icon" onclick="nextTask()" title="Next">▶</button>
+          </div>
+        </div>
+      </div>
+      <!-- Anno Type Tabs -->
+      <div class="card card-sm">
+        <div class="flex items-center gap-8 mb-12">
+          <div style="font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.5px">ANNOTATION TYPE</div>
+          <div class="anno-type-bar">
+            ${['ner','sentiment','classification'].map(m=>`<button class="anno-type-btn ${task.type===m&&m===State.annoMode?'active':State.annoMode===m?'active':''}" onclick="setAnnoMode('${m}')">${m.toUpperCase()}</button>`).join('')}
+          </div>
+        </div>
+        <!-- Text Display -->
+        <div id="text-display" class="text-display ${task.lang==='pa'?'gurmukhi':task.lang==='hi'?'devanagari':''}">${renderTokens(task)}</div>
+        ${State.annoMode==='ner'?renderNERLegend():''}
+      </div>
+      <!-- Label Panel -->
+      <div class="card" id="label-panel">${renderLabelPanel(task)}</div>
+      <!-- Submit Bar -->
+      <div class="submit-bar">
+        <button class="btn btn-primary" style="flex:1" onclick="submitAnnotation('${task.id}')">✔ Submit Annotation</button>
+        <button class="btn btn-secondary" onclick="skipTask()">Skip</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAnnotation()">✕ Clear</button>
+      </div>
+    </div>
+    <!-- Right Panel -->
+    <div class="anno-panel">
+      <div class="panel-section">
+        <div class="panel-title">Task Info</div>
+        <div class="text-meta">
+          <div class="meta-row"><span class="meta-key">Task ID</span><span class="meta-val text-mono" style="font-size:11px">${task.id}</span></div>
+          <div class="meta-row"><span class="meta-key">Language</span><span class="meta-val">${task.lang==='pa'?'Punjabi':task.lang==='hi'?'Hindi':'English'}</span></div>
+          <div class="meta-row"><span class="meta-key">Script</span><span class="meta-val">${task.lang==='pa'?'Gurmukhi':task.lang==='hi'?'Devanagari':'Latin'}</span></div>
+          <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${task.type.charAt(0).toUpperCase()+task.type.slice(1)}</span></div>
+          <div class="meta-row"><span class="meta-key">Project</span><span class="meta-val" style="font-size:11px;text-align:right;max-width:150px">${task.project}</span></div>
+          <div class="meta-row"><span class="meta-key">Words</span><span class="meta-val">${task.text.split(' ').length}</span></div>
+        </div>
+      </div>
+      <div class="panel-section" id="entity-summary-panel">
+        <div class="panel-title">Annotations</div>
+        <div id="entity-summary">${renderEntitySummary()}</div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">Quality Score</div>
+        <div style="font-size:24px;font-weight:700;color:var(--teal)" id="quality-score">—</div>
+        <div class="quality-bar mt-8"><div class="quality-fill" id="quality-fill" style="width:0%"></div></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">Complete annotation to calculate</div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title">Notes</div>
+        <textarea class="anno-notes" rows="4" id="anno-notes" placeholder="Add annotation notes..."></textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderTokens(task){
+  return task.text.split(' ').map((word,i)=>`<span class="word-token" id="tok-${i}" data-word="${word}" data-idx="${i}" onclick="onTokenClick(this)">${word}</span>`).join(' ');
+}
+function renderNERLegend(){
+  return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+    <div class="ner-entity-btns" id="entity-btns">
+      ${ENTITY_TYPES.map(e=>`<button class="entity-btn ${e}" id="ebtn-${e}" onclick="selectEntity('${e}')">${e} · ${ENTITY_LABELS[e]}</button>`).join('')}
+      <button class="entity-btn clear" onclick="selectEntity(null)">✕ Clear</button>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:6px">← Click entity type, then click words to tag them</div>
+  </div>`;
+}
+function renderLabelPanel(task){
+  if(State.annoMode==='sentiment'){
+    return `<div><div class="panel-title" style="margin-bottom:12px">SENTIMENT LABEL</div>
+    <div class="sentiment-bar">
+      ${[['positive','😊','Positive','sent-pos'],['negative','😞','Negative','sent-neg'],['neutral','😐','Neutral','sent-neu'],['mixed','😕','Mixed','sent-mix']].map(([v,ic,l,cls])=>`
+      <div class="sent-btn ${cls} ${State.selectedSentiment===v?'selected':''}" onclick="selectSentiment('${v}')">
+        <div class="sent-icon">${ic}</div><div class="sent-label">${l}</div>
+      </div>`).join('')}
+    </div></div>`;
+  }
+  if(State.annoMode==='classification'){
+    return `<div><div class="panel-title" style="margin-bottom:12px">TOPIC CLASSIFICATION</div>
+    <div class="class-grid">${CLASSIFICATIONS.map(c=>`<div class="class-tag ${State.selectedClasses.includes(c)?'selected':''}" onclick="toggleClass('${c}')">${c}</div>`).join('')}</div>
+    <div style="font-size:11px;color:var(--text2);margin-top:10px">Select one or more applicable topics</div></div>`;
+  }
+  // NER mode
+  return `<div><div class="panel-title" style="margin-bottom:12px">NAMED ENTITY RECOGNITION</div>
+  <div style="font-size:12px;color:var(--text2)">Select an entity type above, then click words in the text to tag them. Multiple words can be combined into one entity.</div>
+  <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ENTITY_TYPES.map(e=>`<div style="display:flex;align-items:center;gap:4px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:${e==='PER'?'#7c3aed':e==='ORG'?'#3b82f6':e==='LOC'?'#22c55e':e==='DATE'?'#f59e0b':'#f87171'}"></div><span style="color:var(--text2)">${e}=<em>${ENTITY_LABELS[e]}</em></span></div>`).join('')}</div></div>`;
+}
+function renderEntitySummary(){
+  const ents=Object.values(State.nerAnnotations);
+  if(State.annoMode==='sentiment') return State.selectedSentiment?`<div class="badge badge-teal">${State.selectedSentiment}</div>`:`<div style="font-size:12px;color:var(--text2)">No label selected</div>`;
+  if(State.annoMode==='classification') return State.selectedClasses.length?State.selectedClasses.map(c=>`<span class="badge badge-blue" style="margin:2px">${c}</span>`).join(''):`<div style="font-size:12px;color:var(--text2)">No class selected</div>`;
+  if(ents.length===0)return`<div style="font-size:12px;color:var(--text2)">No entities tagged yet</div>`;
+  return ents.map(e=>`<div class="entity-item"><span class="word-token ${e.label}" style="cursor:default">${e.word}</span><span class="badge badge-gray">${e.label}</span><span class="entity-item-del" onclick="removeEntity('${e.idx}')">×</span></div>`).join('');
+}
+
+function setAnnoMode(mode){
+  State.annoMode=mode;
+  State.selectedSentiment=null;
+  State.selectedClasses=[];
+  State.nerAnnotations={};
+  State.selectedEntity=null;
+  const tasks=pendingTasks();
+  const task=tasks[State.currentTaskIndex];
+  const tdisplay=document.getElementById('text-display');
+  if(tdisplay){
+    tdisplay.innerHTML=renderTokens(task);
+    const legend=tdisplay.nextElementSibling;
+    if(legend&&legend.style){legend.remove();}
+    if(mode==='ner'){tdisplay.insertAdjacentHTML('afterend',renderNERLegend());}
+  }
+  const lp=document.getElementById('label-panel');
+  if(lp)lp.innerHTML=renderLabelPanel(task);
+  document.querySelectorAll('.anno-type-btn').forEach(b=>{b.classList.remove('active');if(b.textContent.trim().toLowerCase()===mode)b.classList.add('active');});
+  updateEntitySummary();
+}
+
+function selectEntity(type){
+  State.selectedEntity=type;
+  document.querySelectorAll('.entity-btn').forEach(b=>b.classList.remove('active'));
+  if(type)document.getElementById('ebtn-'+type)?.classList.add('active');
+}
+function onTokenClick(el){
+  if(State.annoMode!=='ner')return;
+  if(!State.selectedEntity){showToast('Select an entity type first','warn');return;}
+  const idx=el.dataset.idx;
+  const word=el.dataset.word;
+  if(State.nerAnnotations[idx]){
+    delete State.nerAnnotations[idx];
+    el.className='word-token';
+  } else {
+    State.nerAnnotations[idx]={idx,word,label:State.selectedEntity};
+    el.className=`word-token ${State.selectedEntity}`;
+  }
+  updateEntitySummary();
+  updateQualityScore();
+}
+function removeEntity(idx){
+  delete State.nerAnnotations[idx];
+  const tok=document.getElementById('tok-'+idx);
+  if(tok)tok.className='word-token';
+  updateEntitySummary();
+}
+function selectSentiment(v){
+  State.selectedSentiment=v;
+  document.querySelectorAll('.sent-btn').forEach(b=>{b.classList.remove('selected');if(b.getAttribute('onclick')===`selectSentiment('${v}')`)b.classList.add('selected');});
+  updateEntitySummary();updateQualityScore();
+}
+function toggleClass(c){
+  const i=State.selectedClasses.indexOf(c);
+  if(i>=0)State.selectedClasses.splice(i,1);else State.selectedClasses.push(c);
+  document.querySelectorAll('.class-tag').forEach(t=>{t.classList.toggle('selected',State.selectedClasses.includes(t.textContent.trim()));});
+  updateEntitySummary();updateQualityScore();
+}
+function updateEntitySummary(){const es=document.getElementById('entity-summary');if(es)es.innerHTML=renderEntitySummary();}
+function updateQualityScore(){
+  const qs=document.getElementById('quality-score');
+  const qf=document.getElementById('quality-fill');
+  if(!qs)return;
+  let score=0;
+  if(State.annoMode==='sentiment'&&State.selectedSentiment)score=85+Math.random()*12;
+  else if(State.annoMode==='classification'&&State.selectedClasses.length)score=78+State.selectedClasses.length*3+Math.random()*8;
+  else if(State.annoMode==='ner')score=Object.keys(State.nerAnnotations).length>0?70+Object.keys(State.nerAnnotations).length*5+Math.random()*10:0;
+  score=Math.min(score,99);
+  qs.textContent=score?Math.round(score)+'%':'—';
+  if(qf)qf.style.width=score+'%';
+}
+function clearAnnotation(){
+  State.selectedSentiment=null;State.selectedClasses=[];State.nerAnnotations={};State.selectedEntity=null;
+  const tasks=pendingTasks();const task=tasks[State.currentTaskIndex];
+  const td=document.getElementById('text-display');
+  if(td)td.innerHTML=renderTokens(task);
+  document.querySelectorAll('.sent-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.class-tag').forEach(b=>b.classList.remove('selected'));
+  updateEntitySummary();
+  const qs=document.getElementById('quality-score');if(qs)qs.textContent='—';
+}
+function submitAnnotation(taskId){
+  const task=DB.tasks.find(t=>t.id===taskId);
+  if(!task)return;
+  let anno={};
+  if(State.annoMode==='sentiment'){
+    if(!State.selectedSentiment){showToast('Please select a sentiment label','warn');return;}
+    anno={type:'sentiment',label:State.selectedSentiment,confidence:parseFloat((0.75+Math.random()*.2).toFixed(2))};
+  } else if(State.annoMode==='classification'){
+    if(State.selectedClasses.length===0){showToast('Please select at least one class','warn');return;}
+    anno={type:'classification',labels:State.selectedClasses,confidence:parseFloat((0.78+Math.random()*.18).toFixed(2))};
+  } else {
+    if(Object.keys(State.nerAnnotations).length===0){showToast('Please tag at least one entity','warn');return;}
+    anno={type:'ner',entities:Object.values(State.nerAnnotations)};
+  }
+  task.annotations=[anno];task.status='in_review';task.submittedAt=new Date().toISOString();
+  DB.activityLog.unshift({user:State.currentUser.name,action:`submitted ${State.annoMode} annotation`,target:task.project,time:'Just now',color:'var(--teal)'});
+  if(DB.activityLog.length>8)DB.activityLog.pop();
+  showToast('Annotation submitted for review ✔','success');
+  updateBadges();
+  setTimeout(()=>{if(pendingTasks().length>0)renderAnnotate(document.getElementById('content-area'));else{document.getElementById('content-area').innerHTML=`<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">All tasks done!</div><div class="empty-desc">You're all caught up.</div></div>`;}},400);
+}
+function skipTask(){
+  const tasks=pendingTasks();
+  State.currentTaskIndex=(State.currentTaskIndex+1)%tasks.length;
+  renderAnnotate(document.getElementById('content-area'));
+}
+function prevTask(){
+  const tasks=pendingTasks();
+  State.currentTaskIndex=(State.currentTaskIndex-1+tasks.length)%tasks.length;
+  renderAnnotate(document.getElementById('content-area'));
+}
+function nextTask(){skipTask();}
+
+// ════════════════════════════════════════════════════════
+//  REVIEW PANEL
+// ════════════════════════════════════════════════════════
+function renderReview(area){
+  if(State.currentUser?.role==='annotator'){
+    area.innerHTML=`<div class="empty-state"><div class="empty-icon">🔒</div><div class="empty-title">Access Restricted</div><div class="empty-desc">Review panel is available to Reviewers and Admins only.</div></div>`;return;
+  }
+  const reviewTasks=DB.tasks.filter(t=>t.status==='in_review');
+  area.innerHTML=`
+  <div class="section-header">
+    <div class="section-title">Review Queue <span class="badge badge-violet" style="margin-left:8px">${reviewTasks.length} pending</span></div>
+  </div>
+  ${reviewTasks.length===0?`<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Queue is clear!</div><div class="empty-desc">No annotations pending review.</div></div>`:
+  reviewTasks.map(t=>{
+    const anno=t.annotations[0]||{};
+    return `<div class="card mb-16" id="rc-${t.id}">
+      <div class="flex items-center justify-between mb-12">
+        <div>
+          <div class="flex items-center gap-8 mb-8"><span class="badge badge-violet">IN REVIEW</span><span class="badge badge-blue">${(t.type||'').toUpperCase()}</span><span class="lang-badge lang-${t.lang}">${t.lang.toUpperCase()}</span></div>
+          <div style="font-size:12px;color:var(--text2)">${t.project}</div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">Submitted: ${t.submittedAt?new Date(t.submittedAt).toLocaleDateString():'Unknown'}</div>
+      </div>
+      <div class="review-grid">
+        <div class="review-card">
+          <div class="panel-title">Original Text</div>
+          <div class="review-anno ${t.lang==='pa'?'gurmukhi':t.lang==='hi'?'devanagari':''}" style="font-family:${t.lang==='pa'?'var(--gurmukhi)':t.lang==='hi'?'var(--devanagari)':'var(--font)'}; font-size:${t.lang==='pa'?'17px':t.lang==='hi'?'16px':'14px'}">${t.text}</div>
+        </div>
+        <div class="review-card">
+          <div class="panel-title">Annotation</div>
+          <div class="review-anno">${renderAnnoResult(anno)}</div>
+        </div>
+      </div>
+      <div class="review-actions">
+        <button class="btn btn-approve" onclick="approveTask('${t.id}')">✔ Approve</button>
+        <button class="btn btn-reject" onclick="rejectTask('${t.id}')">✕ Reject</button>
+        <button class="btn btn-secondary btn-sm" onclick="showToast('Feedback sent to annotator','info')">💬 Feedback</button>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+function renderAnnoResult(anno){
+  if(!anno.type)return'<span style="color:var(--text2)">No annotation data</span>';
+  if(anno.type==='sentiment')return`<div class="flex items-center gap-8"><span class="badge ${anno.label==='positive'?'badge-teal':anno.label==='negative'?'badge-danger':anno.label==='neutral'?'badge-blue':'badge-amber'}">${anno.label}</span><span style="font-size:11px;color:var(--text2)">Confidence: ${anno.confidence?Math.round(anno.confidence*100)+'%':'N/A'}</span></div>`;
+  if(anno.type==='classification')return`<div class="flex" style="flex-wrap:wrap;gap:6px">${(anno.labels||[anno.label]).map(l=>`<span class="badge badge-blue">${l}</span>`).join('')}<span style="font-size:11px;color:var(--text2);margin-left:4px">Confidence: ${anno.confidence?Math.round(anno.confidence*100)+'%':'N/A'}</span></div>`;
+  if(anno.type==='ner')return`<div style="display:flex;flex-wrap:wrap;gap:6px">${(anno.entities||[]).map(e=>`<div style="display:flex;align-items:center;gap:4px"><span class="word-token ${e.label}" style="cursor:default">${e.word}</span><span class="badge badge-gray">${e.label}</span></div>`).join('')}</div>`;
+  return JSON.stringify(anno);
+}
+function approveTask(id){
+  const t=DB.tasks.find(t=>t.id===id);
+  if(t){
+    t.status='completed';
+    const proj=DB.projects.find(p=>p.id===t.projectId);
+    if(proj)proj.completedCount=Math.min(proj.completedCount+1,proj.taskCount);
+    DB.activityLog.unshift({user:State.currentUser.name,action:'approved annotation',target:t.project,time:'Just now',color:'var(--success)'});
+    showToast('Annotation approved ✔','success');
+    document.getElementById('rc-'+id)?.remove();
+    updateBadges();
+  }
+}
+function rejectTask(id){
+  const t=DB.tasks.find(t=>t.id===id);
+  if(t){t.status='pending';t.annotations=[];showToast('Annotation rejected — sent back for revision','warn');document.getElementById('rc-'+id)?.remove();updateBadges();}
+}
+
+// ════════════════════════════════════════════════════════
+//  TEAM
+// ════════════════════════════════════════════════════════
+const AVATAR_COLORS=['var(--teal)','var(--violet)','var(--blue)','var(--amber)','var(--coral)'];
+function renderTeam(area){
+  area.innerHTML=`
+  <div class="section-header">
+    <div class="section-title">Team Members <span class="badge badge-gray" style="margin-left:8px">${DB.users.length}</span></div>
+    <button class="btn btn-primary" onclick="showAddMemberModal()">＋ Add Member</button>
+  </div>
+  <div class="team-grid">${DB.users.map((u,i)=>`
+  <div class="team-card">
+    <div class="team-avatar" style="background:${AVATAR_COLORS[i%5]}22;color:${AVATAR_COLORS[i%5]};border:1.5px solid ${AVATAR_COLORS[i%5]}">${u.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14px;font-weight:600;margin-bottom:3px">${u.name}</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${u.email}</div>
+      <div class="flex items-center gap-6">
+        <span class="badge ${u.role==='admin'?'badge-amber':u.role==='reviewer'?'badge-violet':'badge-teal'}">${u.role}</span>
+        <span style="font-size:11px;color:var(--text2)">${u.tasksCompleted} tasks</span>
+      </div>
+      <div style="margin-top:8px">
+        <div class="flex justify-between" style="font-size:10px;color:var(--text2);margin-bottom:3px"><span>Accuracy</span><span>${u.accuracy}%</span></div>
+        <div class="quality-bar"><div class="quality-fill" style="width:${u.accuracy}%"></div></div>
+      </div>
+    </div>
+  </div>`).join('')}</div>
+  <div class="card mt-16">
+    <div class="section-title mb-16">Team Analytics</div>
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Role</th><th>Tasks Done</th><th>Accuracy</th><th>Specialization</th><th>Actions</th></tr></thead>
+      <tbody>${DB.users.map(u=>`<tr>
+        <td>${u.name}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-amber':u.role==='reviewer'?'badge-violet':'badge-teal'}">${u.role}</span></td>
+        <td>${u.tasksCompleted}</td>
+        <td style="color:${u.accuracy>95?'var(--success)':u.accuracy>88?'var(--amber)':'var(--danger)'};font-weight:600">${u.accuracy}%</td>
+        <td><span class="badge badge-blue">Punjabi</span></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit member: ${u.name}','info')">Edit</button></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+//  EXPORT
+// ════════════════════════════════════════════════════════
+function renderExport(area){
+  const completed=DB.tasks.filter(t=>t.status==='completed');
+  area.innerHTML=`
+  <div class="section-header"><div class="section-title">Export Datasets</div></div>
+  <div class="metric-grid" style="max-width:600px">
+    <div class="metric-card"><div class="metric-label">Exportable Tasks</div><div class="metric-value metric-teal">${completed.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Projects</div><div class="metric-value metric-blue">${DB.projects.length}</div></div>
+  </div>
+  <div class="card mb-16">
+    <div class="section-title mb-12">Filter Export</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div><div class="form-label">Project</div><select class="form-select" style="width:200px"><option>All Projects</option>${DB.projects.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+      <div><div class="form-label">Language</div><select class="form-select" style="width:130px"><option>All</option><option>Punjabi (pa)</option><option>Hindi (hi)</option><option>English (en)</option></select></div>
+      <div><div class="form-label">Anno Type</div><select class="form-select" style="width:140px"><option>All</option><option>NER</option><option>Sentiment</option><option>Classification</option></select></div>
+    </div>
+  </div>
+  <div class="export-grid">
+    ${[['JSON','📄','Standard JSON format for ML pipelines'],['JSONL','📋','Line-delimited JSON (HuggingFace compatible)'],['CSV','📊','Comma-separated for spreadsheet analysis'],['CoNLL','📝','CoNLL-2003 format for NER models'],['CONLLU','🔤','CoNLL-U for dependency parsing'],['SPACY','🤖','spaCy training format (.spacy binary)']].map(([f,ic,d])=>`
+    <div class="export-card" onclick="doExport('${f}')">
+      <div class="export-icon">${ic}</div>
+      <div class="export-format">${f}</div>
+      <div class="export-desc">${d}</div>
+    </div>`).join('')}
+  </div>
+  <div class="card mt-16">
+    <div class="section-title mb-12">Preview (${completed.length} records)</div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-family:var(--mono);font-size:11px;overflow-x:auto;max-height:200px;overflow-y:auto">
+${completed.slice(0,3).map(t=>JSON.stringify({id:t.id,text:t.text.slice(0,60)+'…',lang:t.lang,annotations:t.annotations[0]||{}},null,2)).join(',\n')}
+    </div>
+  </div>`;
+}
+function doExport(format){
+  const completed=DB.tasks.filter(t=>t.status==='completed');
+  let content='';
+  if(format==='JSON'){content=JSON.stringify({version:'1.0',exported:new Date().toISOString(),count:completed.length,data:completed},null,2);}
+  else if(format==='JSONL'){content=completed.map(t=>JSON.stringify({id:t.id,text:t.text,lang:t.lang,annotation:t.annotations[0]||{}})).join('\n');}
+  else if(format==='CSV'){content='id,text,lang,type,annotation\n'+completed.map(t=>`"${t.id}","${t.text.replace(/"/g,'""')}","${t.lang}","${t.type}","${JSON.stringify(t.annotations[0]||{}).replace(/"/g,'""')}"`).join('\n');}
+  else{content=`# LingualMark Export – ${format} format\n# ${completed.length} annotations\n# Generated: ${new Date().toISOString()}\n\n${completed.map(t=>`${t.text}\t${t.lang}\t${t.type}\t${JSON.stringify(t.annotations[0]||{})}`).join('\n')}`;};
+  const blob=new Blob([content],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`lingualmark_export_${format.toLowerCase()}_${Date.now()}.${format==='JSON'?'json':format==='JSONL'?'jsonl':format.toLowerCase()}`;
+  a.click();URL.revokeObjectURL(a.href);
+  showToast(`Exported ${completed.length} records as ${format} ↓`,'success');
+}
+
+// ════════════════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════════════════
+function showAddProjectModal(){
+  showModal(`<div class="modal-title">＋ New Project</div>
+  <div class="form-group"><label class="form-label">Project Name</label><input class="form-input" id="m-pname" placeholder="e.g. Punjabi Sentiment Dataset" /></div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="m-pdesc" placeholder="Brief description..."></textarea></div>
+  <div class="form-group"><label class="form-label">Language(s)</label><select class="form-select" id="m-plang"><option value="pa">Punjabi (ਪੰਜਾਬੀ)</option><option value="hi">Hindi (हिंदी)</option><option value="en">English</option><option value="pa,hi">Punjabi + Hindi</option><option value="pa,hi,en">All Three</option></select></div>
+  <div class="form-group"><label class="form-label">Annotation Type</label><select class="form-select" id="m-ptype"><option value="ner">NER (Named Entity Recognition)</option><option value="sentiment">Sentiment Analysis</option><option value="classification">Text Classification</option></select></div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="addProject()">Create Project</button>
+  </div>`);
+}
+function addProject(){
+  const name=document.getElementById('m-pname').value.trim();
+  const desc=document.getElementById('m-pdesc').value.trim();
+  const lang=document.getElementById('m-plang').value;
+  const type=document.getElementById('m-ptype').value;
+  if(!name){showToast('Project name required','warn');return;}
+  DB.projects.push({id:'p'+Date.now(),name,desc:desc||'No description',langs:lang.split(','),type,status:'active',taskCount:0,completedCount:0,createdAt:new Date().toISOString().slice(0,10)});
+  closeModal();showToast(`Project "${name}" created ✔`,'success');
+  renderView('projects');
+}
+function showAddMemberModal(){
+  showModal(`<div class="modal-title">＋ Add Team Member</div>
+  <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="m-mname" placeholder="e.g. Gurpreet Singh" /></div>
+  <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="m-memail" type="email" placeholder="email@example.com" /></div>
+  <div class="form-group"><label class="form-label">Role</label><select class="form-select" id="m-mrole"><option value="annotator">Annotator</option><option value="reviewer">Reviewer</option><option value="admin">Admin</option></select></div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="addMember()">Add Member</button>
+  </div>`);
+}
+function addMember(){
+  const name=document.getElementById('m-mname').value.trim();
+  const email=document.getElementById('m-memail').value.trim();
+  const role=document.getElementById('m-mrole').value;
+  if(!name||!email){showToast('Name and email required','warn');return;}
+  DB.users.push({id:'u'+Date.now(),name,role,email,tasksCompleted:0,accuracy:90});
+  closeModal();showToast(`${name} added to team ✔`,'success');
+  renderView('team');
+}
+function showModal(html){const o=document.getElementById('modal-overlay');const b=document.getElementById('modal-box');b.innerHTML=html;o.classList.remove('hidden');}
+function closeModal(){document.getElementById('modal-overlay').classList.add('hidden');}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target.id==='modal-overlay')closeModal();});
+
+// ════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════
+function updateBadges(){
+  const p=pendingTasks().length;
+  const r=DB.tasks.filter(t=>t.status==='in_review').length;
+  document.getElementById('pending-badge').textContent=p;
+  document.getElementById('review-badge').textContent=r;
+}
+function showToast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className=`toast-item toast-${type}`;
+  t.innerHTML=`${type==='success'?'✅':type==='warn'?'⚠️':'ℹ️'} ${msg}`;
+  document.getElementById('toast').appendChild(t);
+  setTimeout(()=>t.style.opacity='0',2800);
+  setTimeout(()=>t.remove(),3200);
+}
+function navTo(view){
+  const ni=document.querySelector(`.nav-item[data-view="${view}"]`);
+  if(ni)navigate(ni);
+}
+
+// Init
+updateBadges();
+</script>
+</body>
+</html>
